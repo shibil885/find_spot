@@ -1,0 +1,332 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ENUMS
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum PlaceStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+enum PhotoStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ReportTargetType {
+  PLACE
+  PHOTO
+  REVIEW
+}
+
+enum ReportReason {
+  IRRELEVANT
+  WRONG_LOCATION
+  INAPPROPRIATE
+  SPAM
+  ADVERTISEMENT
+  DUPLICATE
+  MISLEADING
+  OTHER
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+}
+
+enum ModerationActionType {
+  APPROVE
+  REJECT
+  SUSPEND
+  RESTORE
+  WARN
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// USER
+// ─────────────────────────────────────────────────────────────────────────────
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  username      String   @unique
+  phone         String?  @unique @map("phone")
+  passwordHash  String   @map("password_hash")
+  role          Role     @default(USER)
+  isSuspended   Boolean  @default(false) @map("is_suspended")
+  isEmailVerified Boolean @default(false) @map("is_email_verified")
+  otpCode       String?
+  otpExpiresAt  DateTime?
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  places           Place[]
+  photos           Photo[]
+  reviews          Review[]
+  checkIns         CheckIn[]
+  reports          Report[]
+  moderationActions ModerationAction[] @relation("ModeratorActions")
+
+  @@map("users")
+  @@index([email])
+  @@index([role])
+  @@index([phone])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CATEGORY
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Category {
+  id          String  @id @default(cuid())
+  name        String  @unique
+  slug        String  @unique
+  description String?
+  icon        String? // emoji or SVG identifier
+  color       String? // hex colour for map markers
+  isActive    Boolean @default(true) @map("is_active")
+  sortOrder   Int     @default(0) @map("sort_order")
+
+  // Relations
+  places Place[]
+  subcategories Subcategory[]
+
+  @@map("categories")
+  @@index([slug])
+  @@index([isActive])
+}
+
+model Subcategory {
+  id         String  @id @default(cuid())
+  name       String
+  slug       String
+  categoryId String  @map("category_id")
+  isActive   Boolean @default(true) @map("is_active")
+
+  category Category @relation(fields: [categoryId], references: [id])
+  places   Place[]
+
+  @@unique([categoryId, slug])
+  @@map("subcategories")
+  @@index([categoryId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// PLACE
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Place {
+  id            String      @id @default(cuid())
+  name          String
+  slug          String      @unique
+  description   String
+  status        PlaceStatus @default(PENDING)
+  categoryId    String      @map("category_id")
+  subcategoryId String?     @map("subcategory_id")
+  createdById   String      @map("created_by_id")
+
+  // Geographic coordinates (stored as floats alongside the PostGIS point
+  // for easy querying via Prisma; the PostGIS column is managed via raw SQL migrations)
+  latitude  Float
+  longitude Float
+
+  // Community signals (aggregate counts, computed by backend)
+  visitCount       Int @default(0) @map("visit_count")
+  recentVisitCount Int @default(0) @map("recent_visit_count") // window defined in env
+  reviewCount      Int @default(0) @map("review_count")
+  averageRating    Float? @map("average_rating")
+  photoCount       Int @default(0) @map("photo_count")
+
+  // SEO / region
+  region   String  @default("kozhikode") // supports future expansion
+  district String  @default("Kozhikode")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  category      Category     @relation(fields: [categoryId], references: [id])
+  subcategory   Subcategory? @relation(fields: [subcategoryId], references: [id])
+  createdBy     User         @relation(fields: [createdById], references: [id])
+  photos        Photo[]
+  reviews       Review[]
+  checkIns      CheckIn[]
+  reports       Report[]     @relation("PlaceReports")
+  moderationActions ModerationAction[] @relation("PlaceModerationActions")
+
+  @@map("places")
+  @@index([status])
+  @@index([categoryId])
+  @@index([createdById])
+  @@index([slug])
+  @@index([region])
+  @@index([createdAt])
+  @@index([averageRating])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// PHOTO
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Photo {
+  id           String      @id @default(cuid())
+  placeId      String      @map("place_id")
+  uploadedById String      @map("uploaded_by_id")
+  imageUrl     String      @map("image_url")
+  thumbnailUrl String?     @map("thumbnail_url")
+  mimeType     String      @map("mime_type")
+  sizeBytes    Int         @map("size_bytes")
+  width        Int?
+  height       Int?
+  status       PhotoStatus @default(PENDING)
+  isPrimary    Boolean     @default(false) @map("is_primary")
+  altText      String?     @map("alt_text")
+  createdAt    DateTime    @default(now()) @map("created_at")
+  updatedAt    DateTime    @updatedAt @map("updated_at")
+
+  // Relations
+  place       Place   @relation(fields: [placeId], references: [id])
+  uploadedBy  User    @relation(fields: [uploadedById], references: [id])
+  reports     Report[] @relation("PhotoReports")
+  moderationActions ModerationAction[] @relation("PhotoModerationActions")
+
+  @@map("photos")
+  @@index([placeId, status])
+  @@index([uploadedById])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// REVIEW
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Review {
+  id        String   @id @default(cuid())
+  placeId   String   @map("place_id")
+  userId    String   @map("user_id")
+  rating    Int      // 1–5
+  comment   String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  place   Place   @relation(fields: [placeId], references: [id])
+  user    User    @relation(fields: [userId], references: [id])
+  reports Report[] @relation("ReviewReports")
+
+  // One review per user per place
+  @@unique([placeId, userId])
+  @@map("reviews")
+  @@index([placeId])
+  @@index([userId])
+  @@index([rating])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CHECK-IN (Community Verification)
+// ─────────────────────────────────────────────────────────────────────────────
+
+model CheckIn {
+  id        String   @id @default(cuid())
+  placeId   String   @map("place_id")
+  userId    String   @map("user_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  // Relations
+  place Place @relation(fields: [placeId], references: [id])
+  user  User  @relation(fields: [userId], references: [id])
+
+  // One check-in per user per place per day is enforced at service level.
+  // The composite index supports quick duplicate lookup.
+  @@map("check_ins")
+  @@index([placeId])
+  @@index([userId])
+  @@index([createdAt])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// REPORT
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Report {
+  id           String           @id @default(cuid())
+  reportedById String           @map("reported_by_id")
+  targetType   ReportTargetType @map("target_type")
+  reason       ReportReason
+  description  String?
+  status       ReportStatus     @default(OPEN)
+
+  // Polymorphic targets — only one will be populated
+  placeId  String? @map("place_id")
+  photoId  String? @map("photo_id")
+  reviewId String? @map("review_id")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  reportedBy User  @relation(fields: [reportedById], references: [id])
+  place      Place?  @relation("PlaceReports", fields: [placeId], references: [id])
+  photo      Photo?  @relation("PhotoReports", fields: [photoId], references: [id])
+  review     Review? @relation("ReviewReports", fields: [reviewId], references: [id])
+  moderationActions ModerationAction[] @relation("ReportModerationActions")
+
+  @@map("reports")
+  @@index([status])
+  @@index([targetType])
+  @@index([reportedById])
+  @@index([placeId])
+  @@index([photoId])
+  @@index([reviewId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// MODERATION ACTION (Audit Trail)
+// ─────────────────────────────────────────────────────────────────────────────
+
+model ModerationAction {
+  id          String               @id @default(cuid())
+  moderatorId String               @map("moderator_id")
+  actionType  ModerationActionType @map("action_type")
+  reason      String?
+  notes       String?
+  createdAt   DateTime             @default(now()) @map("created_at")
+
+  // Polymorphic targets — only one populated per action
+  placeId  String? @map("place_id")
+  photoId  String? @map("photo_id")
+  reportId String? @map("report_id")
+  userId   String? @map("user_id")
+
+  // Relations
+  moderator User    @relation("ModeratorActions", fields: [moderatorId], references: [id])
+  place     Place?  @relation("PlaceModerationActions", fields: [placeId], references: [id])
+  photo     Photo?  @relation("PhotoModerationActions", fields: [photoId], references: [id])
+  report    Report? @relation("ReportModerationActions", fields: [reportId], references: [id])
+
+  @@map("moderation_actions")
+  @@index([moderatorId])
+  @@index([actionType])
+  @@index([createdAt])
+}

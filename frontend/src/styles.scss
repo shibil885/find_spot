@@ -1,0 +1,458 @@
+// ============================================================
+// FindSpot — Design System
+// Kerala-inspired palette: coastal blues, palm greens, laterite reds, sunset golds
+// ============================================================
+
+@use 'sass:color';
+@use 'sass:map';
+
+// Import MapLibre GL CSS
+@import 'maplibre-gl/dist/maplibre-gl.css';
+
+// ─────────────────────────────────────────────────────────────────
+// COLOR TOKENS
+// ─────────────────────────────────────────────────────────────────
+
+$colors: (
+  // Core brand — Kerala coastal teal
+  'brand': #0d9488,
+  'brand-hover': #0f766e,
+  'brand-light': #ccfbf1,
+  'brand-faint': #f0fdfa,
+
+  // Semantic
+  'success': #16a34a,
+  'success-light': #dcfce7,
+  'warning': #f59e0b,
+  'warning-light': #fef3c7,
+  'error': #dc2626,
+  'error-light': #fee2e2,
+  'info': #2563eb,
+  'info-light': #dbeafe,
+
+  // Neutrals — warm grey with subtle ochre undertone
+  'neutral-50': #fafaf9,
+  'neutral-100': #f5f5f4,
+  'neutral-200': #e7e5e4,
+  'neutral-300': #d6d3d1,
+  'neutral-400': #a8a29e,
+  'neutral-500': #78716c,
+  'neutral-600': #57534e,
+  'neutral-700': #44403c,
+  'neutral-800': #292524,
+  'neutral-900': #1c1917,
+  'neutral-950': #0c0a09,
+
+  // Surface
+  'surface': #ffffff,
+  'surface-elevated': #ffffff,
+  'surface-sunken': #fafaf9,
+
+  // Category colors (matching backend)
+  'category-nature': #22c55e,
+  'category-food': #f59e0b,
+  'category-hangout': #8b5cf6,
+  'category-photography': #ec4899,
+
+  // Map
+  'map-water': #bae6fd,
+  'map-land': #f5f5f4,
+  'map-forest': #86efac,
+  'map-road': #e7e5e4,
+);
+
+// Helper to get color
+@function clr($key) {
+  @return map.get($colors, $key);
+}
+
+// ─────────────────────────────────────────────────────────────────
+// SPACING SCALE (4px base)
+// ─────────────────────────────────────────────────────────────────
+
+$space: (
+  '0': 0,
+  '1': 4px,
+  '2': 8px,
+  '3': 12px,
+  '4': 16px,
+  '5': 20px,
+  '6': 24px,
+  '8': 32px,
+  '10': 40px,
+  '12': 48px,
+  '16': 64px,
+  '20': 80px,
+  '24': 96px,
+);
+
+@function sp($key) {
+  @return map.get($space, $key);
+}
+
+// ─────────────────────────────────────────────────────────────────
+// TYPOGRAPHY
+// ─────────────────────────────────────────────────────────────────
+
+// Font families
+$font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+$font-display: 'Plus Jakarta Sans', $font-sans;
+
+// Type scale (using modular scale ~1.25)
+$type-scale: (
+  'xs':     (size: 0.75rem,   line: 1.5, weight: 400), // 12px
+  'sm':     (size: 0.875rem,  line: 1.5, weight: 400), // 14px
+  'base':   (size: 1rem,      line: 1.6, weight: 400), // 16px
+  'lg':     (size: 1.125rem,  line: 1.5, weight: 400), // 18px
+  'xl':     (size: 1.25rem,   line: 1.4, weight: 500), // 20px
+  '2xl':    (size: 1.5rem,    line: 1.3, weight: 600), // 24px
+  '3xl':    (size: 1.875rem,  line: 1.25, weight: 600), // 30px
+  '4xl':    (size: 2.25rem,   line: 1.2, weight: 700), // 36px
+  '5xl':    (size: 3rem,      line: 1.15, weight: 700), // 48px
+);
+
+@function ty($key, $prop: size) {
+  @return map.get(map.get($type-scale, $key), $prop);
+}
+
+// ─────────────────────────────────────────────────────────────────
+// BORDER RADIUS
+// ─────────────────────────────────────────────────────────────────
+
+$radius: (
+  'none': 0,
+  'sm': 4px,
+  'md': 8px,
+  'lg': 12px,
+  'xl': 16px,
+  '2xl': 24px,
+  'full': 9999px,
+);
+
+@function rad($key) {
+  @return map.get($radius, $key);
+}
+
+// ─────────────────────────────────────────────────────────────────
+// SHADOWS
+// ─────────────────────────────────────────────────────────────────
+
+$shadows: (
+  'xs': 0 1px 2px rgba(0, 0, 0, 0.05),
+  'sm': 0 1px 3px rgba(0, 0, 0, 0.08),
+  'md': 0 4px 6px rgba(0, 0, 0, 0.07),
+  'lg': 0 10px 15px rgba(0, 0, 0, 0.08),
+  'xl': 0 20px 25px rgba(0, 0, 0, 0.1),
+  'inner': inset 0 2px 4px rgba(0, 0, 0, 0.06),
+);
+
+@function sh($key) {
+  @return map.get($shadows, $key);
+}
+
+// ─────────────────────────────────────────────────────────────────
+// TRANSITIONS
+// ─────────────────────────────────────────────────────────────────
+
+$transitions: (
+  'fast': 120ms ease-out,
+  'base': 200ms ease-out,
+  'slow': 300ms ease-out,
+);
+
+@function tr($key) {
+  @return map.get($transitions, $key);
+}
+
+// ─────────────────────────────────────────────────────────────────
+// Z-INDEX
+// ─────────────────────────────────────────────────────────────────
+
+$z-index: (
+  'dropdown': 100,
+  'sticky': 200,
+  'modal-backdrop': 300,
+  'modal': 400,
+  'popover': 500,
+  'tooltip': 600,
+  'toast': 700,
+);
+
+@function z($key) {
+  @return map.get($z-index, $key);
+}
+
+// ─────────────────────────────────────────────────────────────────
+// BREAKPOINTS
+// ─────────────────────────────────────────────────────────────────
+
+$breakpoints: (
+  'sm': 640px,
+  'md': 768px,
+  'lg': 1024px,
+  'xl': 1280px,
+  '2xl': 1536px,
+);
+
+@mixin media($breakpoint) {
+  @if map.has-key($breakpoints, $breakpoint) {
+    @media (min-width: map.get($breakpoints, $breakpoint)) {
+      @content;
+    }
+  } @else {
+    @warn "Unknown breakpoint: #{$breakpoint}";
+  }
+}
+
+@mixin media-down($breakpoint) {
+  @if map.has-key($breakpoints, $breakpoint) {
+    @media (max-width: map.get($breakpoints, $breakpoint) - 1px) {
+      @content;
+    }
+  } @else {
+    @warn "Unknown breakpoint: #{$breakpoint}";
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────
+// CSS VARIABLES (for runtime theming / MapLibre integration)
+// ─────────────────────────────────────────────────────────────────
+
+:root {
+  @each $key, $value in $colors {
+    --color-#{$key}: #{$value};
+  }
+  @each $key, $value in $space {
+    --space-#{$key}: #{$value};
+  }
+  @each $key, $value in $radius {
+    --radius-#{$key}: #{$value};
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────
+// GLOBAL RESET & BASE
+// ─────────────────────────────────────────────────────────────────
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  font-family: $font-sans;
+  font-size: ty(base, size);
+  line-height: ty(base, line);
+  color: clr('neutral-900');
+  background-color: clr('neutral-50');
+  min-height: 100vh;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: $font-display;
+  font-weight: 600;
+  line-height: 1.25;
+  color: clr('neutral-950');
+}
+
+h1 { font-size: ty('5xl', size); line-height: ty('5xl', line); }
+h2 { font-size: ty('4xl', size); line-height: ty('4xl', line); }
+h3 { font-size: ty('3xl', size); line-height: ty('3xl', line); }
+h4 { font-size: ty('2xl', size); line-height: ty('2xl', line); }
+h5 { font-size: ty('xl', size); line-height: ty('xl', line); }
+h6 { font-size: ty('lg', size); line-height: ty('lg', line); }
+
+a {
+  color: clr('brand');
+  text-decoration: none;
+  transition: color tr('fast');
+
+  &:hover { color: clr('brand-hover'); }
+}
+
+button {
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+input, textarea, select {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+:focus-visible {
+  outline: 2px solid clr('brand');
+  outline-offset: 2px;
+}
+
+::selection {
+  background-color: clr('brand-light');
+  color: clr('brand');
+}
+
+// ─────────────────────────────────────────────────────────────────
+// UTILITY CLASSES
+// ─────────────────────────────────────────────────────────────────
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.container {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 sp(4);
+}
+
+.flex { display: flex; }
+.flex-col { flex-direction: column; }
+.items-center { align-items: center; }
+.justify-center { justify-content: center; }
+.justify-between { justify-content: space-between; }
+.gap-1 { gap: sp(1); }
+.gap-2 { gap: sp(2); }
+.gap-3 { gap: sp(3); }
+.gap-4 { gap: sp(4); }
+.gap-6 { gap: sp(6); }
+
+.w-full { width: 100%; }
+.h-full { height: 100%; }
+
+.text-center { text-align: center; }
+.text-left { text-align: left; }
+.text-right { text-align: right; }
+
+.text-xs { font-size: ty(xs, size); line-height: ty(xs, line); }
+.text-sm { font-size: ty(sm, size); line-height: ty(sm, line); }
+.text-base { font-size: ty(base, size); line-height: ty(base, line); }
+.text-lg { font-size: ty(lg, size); line-height: ty(lg, line); }
+.text-xl { font-size: ty(xl, size); line-height: ty(xl, line); }
+
+.font-medium { font-weight: 500; }
+.font-semibold { font-weight: 600; }
+.font-bold { font-weight: 700; }
+
+.text-neutral-900 { color: clr('neutral-900'); }
+.text-neutral-600 { color: clr('neutral-600'); }
+.text-neutral-500 { color: clr('neutral-500'); }
+.text-brand { color: clr('brand'); }
+.text-white { color: white; }
+
+.bg-white { background-color: white; }
+.bg-neutral-50 { background-color: clr('neutral-50'); }
+.bg-neutral-100 { background-color: clr('neutral-100'); }
+.bg-brand { background-color: clr('brand'); }
+.bg-brand-light { background-color: clr('brand-light'); }
+
+.rounded-sm { border-radius: rad('sm'); }
+.rounded-md { border-radius: rad('md'); }
+.rounded-lg { border-radius: rad('lg'); }
+.rounded-xl { border-radius: rad('xl'); }
+.rounded-full { border-radius: rad('full'); }
+
+.shadow-sm { box-shadow: sh('sm'); }
+.shadow-md { box-shadow: sh('md'); }
+.shadow-lg { box-shadow: sh('lg'); }
+.shadow-xl { box-shadow: sh('xl'); }
+
+.transition-base { transition: all tr('base'); }
+.transition-fast { transition: all tr('fast'); }
+
+.overflow-hidden { overflow: hidden; }
+.relative { position: relative; }
+.absolute { position: absolute; }
+.fixed { position: fixed; }
+.inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+
+.z-modal { z-index: z('modal'); }
+.z-tooltip { z-index: z('tooltip'); }
+
+// ─────────────────────────────────────────────────────────────────
+// MAPLIBRE OVERRIDES
+// ─────────────────────────────────────────────────────────────────
+
+.maplibregl-map {
+  font-family: $font-sans !important;
+}
+
+.maplibregl-popup {
+  border-radius: rad('lg');
+  box-shadow: sh('xl');
+  border: none;
+  padding: 0;
+  max-width: 320px;
+
+  .maplibregl-popup-content {
+    padding: 0;
+    border-radius: rad('lg');
+    overflow: hidden;
+  }
+
+  .maplibregl-popup-close-button {
+    color: clr('neutral-500');
+    font-size: 1.5rem;
+    line-height: 1;
+    padding: sp(2) sp(3);
+    background: clr('surface');
+    border: none;
+    border-radius: 0 0 rad('lg') 0;
+
+    &:hover { color: clr('neutral-900'); background: clr('neutral-100'); }
+  }
+}
+
+.maplibregl-ctrl-group {
+  border-radius: rad('md');
+  overflow: hidden;
+  box-shadow: sh('md');
+  border: 1px solid clr('neutral-200');
+
+  button {
+    background: white;
+    border: none;
+    border-right: 1px solid clr('neutral-200');
+    padding: sp(2) sp(3);
+    color: clr('neutral-700');
+
+    &:last-child { border-right: none; }
+    &:hover { background: clr('neutral-50'); color: clr('neutral-900'); }
+    &:focus-visible { outline: 2px solid clr('brand'); outline-offset: -2px; }
+  }
+}
+
+.maplibregl-attribution {
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: rad('sm') 0 0 0;
+  padding: sp(1) sp(2);
+  font-size: ty(xs, size);
+  color: clr('neutral-600');
+}
